@@ -1,26 +1,45 @@
 #!/usr/bin/env python3
-"""Placard from 3026 — one museum wall card, one sentence.
+"""Museum wall card, dated 3026.
 
-Writes a single deadpan sentence to /output/entry.txt: a year-3026
-curatorial label explaining an ordinary 2026 household object
-(the television remote control) to future archaeologists.
+A single curatorial label for future archaeologists: what a television
+remote control was, and how the people of 2026 used it. One sentence,
+written to /output/entry.txt.
 
-Standard library only. No network, no randomness, deterministic.
+Deterministic. Standard library only. No network, no randomness.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = (
-    "Found beside the couch in every 2026 home, this black slab of buttons "
-    "was pointed at the television and pressed up to a hundred times an "
-    "evening by people who had lost it only minutes earlier."
-)
+OBJECT = "television remote control"
+
+# The wall card text, assembled from plain fragments so the sentence
+# stays readable in the source while the file holds exactly one line.
+CARD_PARTS = [
+    "Found beside the couch in every 2026 home,",
+    "this black slab of buttons was pointed at the television",
+    "and pressed up to a hundred times an evening",
+    "by people who had lost it only minutes earlier.",
+]
+
+WALL_CARD = " ".join(CARD_PARTS)
+
+OUTPUT_PATH = Path("/output") / "entry.txt"
+
+
+def write_card(path: Path = OUTPUT_PATH) -> None:
+    """Write the one-sentence wall card to the output path.
+
+    The card must stay exactly one sentence: a single terminal period
+    and no other sentence-ending punctuation inside it.
+    """
+    if WALL_CARD.count(".") != 1 or not WALL_CARD.endswith("."):
+        raise ValueError("wall card must be exactly one sentence")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(WALL_CARD, encoding="utf-8")
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    write_card()
 
 
 if __name__ == "__main__":
